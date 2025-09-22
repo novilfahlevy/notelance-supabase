@@ -7,6 +7,7 @@ export async function handleGetCategories(req: Request, supabase: SupabaseClient
     let { data: categories, error } = await supabase
       .from('categories')
       .select('*')
+      .neq('is_deleted', 1)
       .order('order_index', { ascending: true });
 
     if (error) {

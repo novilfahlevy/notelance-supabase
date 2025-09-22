@@ -28,8 +28,8 @@ export async function handleSaveNote(req: Request, supabase: SupabaseClient): Pr
       );
     }
 
-    let noteId: number;
-    const now = new Date().toISOString()
+    let noteId: number
+    const now = requestData.updated_at
 
     if (requestData.remote_id) {
       // Update existing note

@@ -5,6 +5,7 @@ interface AddCategoryRequest {
   id: number;
   name: string;
   order_index?: number;
+  updated_at: string;
 }
 
 export async function handleAddCategory(req: Request, supabase: SupabaseClient): Promise<Response> {
@@ -51,7 +52,8 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
           message: "CATEGORY_IS_EXISTED",
           remote_id: existingCategory.id,
           name: existingCategory.name,
-          orderIndex: existingCategory.orderIndex
+          order_index: existingCategory.orderIndex,
+          updated_at: existingCategory.updated_at
         }),
         { 
           status: 409,
@@ -74,7 +76,7 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
     }
 
     // Insert new category
-    const now = new Date().toISOString()
+    const now = requestData.updated_at
     const { data: newCategory, error } = await supabase
       .from('categories')
       .insert({
@@ -106,7 +108,8 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
         message: "CATEGORY_IS_CREATED_SUCCESSFULLY",
         remote_id: newCategory.id,
         name: newCategory.name,
-        order_index: newCategory.order_index
+        order_index: newCategory.order_index,
+        updated_at: newCategory.updated_at
       }),
       { 
         status: 201,

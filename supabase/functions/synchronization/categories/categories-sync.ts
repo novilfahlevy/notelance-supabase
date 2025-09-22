@@ -198,7 +198,8 @@ export async function handleSyncCategories(req: Request, supabase: SupabaseClien
             const { error: updateError } = await _handleUpdateCategory(supabase, remoteCategory.id, {
                 name: clientCategory.name,
                 order_index: clientCategory.order_index,
-                is_deleted: clientCategory.is_deleted
+                is_deleted: clientCategory.is_deleted,
+                updated_at: clientUpdatedAt.toISOString()
             })
 
             if (updateError) {
@@ -232,19 +233,14 @@ async function _handleCreateCategory(
         name: string;
         order_index: number;
         is_deleted: number;
-        updated_at: string;
         created_at: string;
+        updated_at: string;
     }
 ) {
     try {
-        const nowUTC = new Date().toISOString();
         return await supabase
             .from('categories')
-            .insert({
-                ...categoryData,
-                created_at: nowUTC,
-                updated_at: nowUTC
-            })
+            .insert(categoryData)
             .select()
             .single();
     } catch (error) {
@@ -273,17 +269,13 @@ async function _handleUpdateCategory(
         name: string;
         order_index: number;
         is_deleted: number;
+        updated_at: string;
     }
 ) {
     try {
-        const nowUTC = new Date().toISOString();
-        
         return await supabase
             .from('categories')
-            .update({
-                ...updateData,
-                updated_at: nowUTC
-            })
+            .update(updateData)
             .eq('id', id)
             .select()
             .single();

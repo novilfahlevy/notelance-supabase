@@ -4,6 +4,7 @@ import { corsHeaders } from '../index.ts'
 interface UpdateCategoryRequest {
   name?: string;
   order_index?: number;
+  updated_at: string;
 }
 
 export async function handleUpdateCategory(req: Request, supabase: SupabaseClient): Promise<Response> {
@@ -121,7 +122,7 @@ export async function handleUpdateCategory(req: Request, supabase: SupabaseClien
       updateData.order_index = requestData.order_index;
     }
 
-    updateData.updated_at = new Date().toISOString()
+    updateData.updated_at = requestData.updated_at;
 
     // Update the category
     const { data: updatedCategory, error: updateError } = await supabase

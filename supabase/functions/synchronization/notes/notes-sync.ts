@@ -208,7 +208,8 @@ export async function handleSyncNotes(req: Request, supabase: SupabaseClient): P
                 title: clientNote.title,
                 content: clientNote.content,
                 category_id: parseInt(clientNote.category_id),
-                is_deleted: clientNote.is_deleted ? 1 : 0
+                is_deleted: clientNote.is_deleted ? 1 : 0,
+                updated_at: clientNote.updated_at
             })
 
             if (updateError) {
@@ -248,9 +249,6 @@ async function _handleCreateNote(
     }
 ) {
     try {
-        const now = new Date().toUTCString()
-        noteData.created_at = now
-        noteData.updated_at = now
         return await supabase
             .from('notes')
             .insert(noteData)
@@ -283,14 +281,10 @@ async function _handleUpdateNote(
         content: string;
         category_id: number;
         is_deleted: number;
-        created_at?: string;
         updated_at?: string;
     }
 ) {
     try {
-        const now = new Date().toUTCString()
-        updateData.created_at = now
-        updateData.updated_at = now
         return await supabase
             .from('notes')
             .update(updateData)

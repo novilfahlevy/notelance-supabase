@@ -10,6 +10,7 @@ export async function handleFetchNotes(req: Request, supabase: SupabaseClient): 
         *,
         categories (name, order_index)
       `)
+      .neq('is_deleted', 1)
       .order('updated_at', { ascending: false });
 
     if (error) {
