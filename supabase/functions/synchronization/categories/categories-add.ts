@@ -1,10 +1,11 @@
-import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4"
 import { corsHeaders } from '../index.ts'
 
 interface AddCategoryRequest {
   id: number;
   name: string;
-  order_index?: number;
+  order_index: number;
+  created_at: string;
   updated_at: string;
 }
 
@@ -28,7 +29,7 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
     // Check if category with same name already exists
     const { data: existingCategory, error: checkError } = await supabase
       .from('categories')
-      .select('id, name')
+      .select()
       .eq('name', requestData.name.trim())
       .single();
 
@@ -52,7 +53,7 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
           message: "CATEGORY_IS_EXISTED",
           remote_id: existingCategory.id,
           name: existingCategory.name,
-          order_index: existingCategory.orderIndex,
+          order_index: existingCategory.order_index,
           updated_at: existingCategory.updated_at
         }),
         { 
@@ -76,15 +77,14 @@ export async function handleAddCategory(req: Request, supabase: SupabaseClient):
     }
 
     // Insert new category
-    const now = requestData.updated_at
     const { data: newCategory, error } = await supabase
       .from('categories')
       .insert({
         id: requestData.id,
         name: requestData.name.trim(),
         order_index: orderIndex,
-        created_at: now,
-        updated_at: now
+        created_at: requestData.created_at,
+        updated_at: requestData.updated_at
       })
       .select()
       .single();
