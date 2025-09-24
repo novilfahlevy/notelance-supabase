@@ -312,11 +312,3 @@ async function _handleUpdateCategory(
     throw error;
   }
 }
-
-// Helper function to check if a string only contains numeric values (0-9)
-function isNumericString(value: string) {
-  if (typeof value !== "string") {
-    return false;
-  }
-  return /^\d+$/.test(value);
-}
