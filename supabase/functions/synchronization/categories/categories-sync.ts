@@ -215,6 +215,15 @@ export async function handleSyncCategories(
           },
         );
 
+        if (clientCategory.is_deleted) {
+          await supabase
+            .from("notes")
+            .update({ category_id: null, updated_at: clientUpdatedAt.toISOString() })
+            .eq("category_id", clientCategory.remote_id)
+            .select()
+            .single();
+        }
+
         if (updateError) {
           categoryResponse.message =
             "An error occured when updating the category.";
@@ -275,7 +284,6 @@ async function _handleFetchCategory(supabase: SupabaseClient, id: number) {
       .from("categories")
       .select("*")
       .eq("id", id)
-      .eq("is_deleted", 0)
       .single();
 
     if (error && error.code === "PGRST116") {

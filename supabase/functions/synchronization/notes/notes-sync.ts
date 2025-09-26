@@ -279,7 +279,6 @@ async function _handleFetchNote(supabase: SupabaseClient, id: number) {
       .from("notes")
       .select("*")
       .eq("id", id)
-      .eq("is_deleted", 0)
       .single();
 
     if (error && error.code === "PGRST116") {

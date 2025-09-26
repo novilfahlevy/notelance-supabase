@@ -116,11 +116,19 @@ export async function handleDeleteCategory(
 
     const hasNotes = notesUsingCategory && notesUsingCategory.length > 0;
 
-    // Delete the category (notes will have their category_id set to null due to ON DELETE SET NULL)
+    const now = new Date().toUTCString();
+
     const { error: deleteError } = await supabase
       .from("categories")
-      .update({ is_deleted: 1, updated_at: new Date().toISOString() })
+      .update({ is_deleted: 1, updated_at: now })
       .eq("id", id);
+
+    await supabase
+      .from("notes")
+      .update({ category_id: null, updated_at: now })
+      .eq("category_id", id)
+      .select()
+      .single();
 
     if (deleteError) {
       console.error("Error deleting category:", deleteError);
